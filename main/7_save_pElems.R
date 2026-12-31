@@ -172,6 +172,34 @@ create_pElemDF <- function(path_donorInfo, cohort, path_predRate, path_test_Y,
   fwrite(pElem_df, file = save_name, sep = '\t')
 }
 
+# ##################### ICGC ##########################################
+cohorts <- c('Kidney')
+
+path_MutData <- '../extdata/procInput/iDriverInputs_ICGC/mutData.tsv'
+path_donorInfo <- '../extdata/procInput/iDriverInputs_ICGC/donorInfo.tsv'
+exclude_hyper_mutated = TRUE
+
+
+for (cohort in cohorts) {
+  print(cohort)
+  
+  path_test_Y <- paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/test_y.tsv')
+  
+  exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
+  
+  path_predRate <- paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
+  save_name = paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
+  
+  if (file.exists(path_predRate)) {
+    create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
+                   exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
+  } else {
+    message("Skipping ", cohort, " / ", model, ": ", path_predRate)
+  }
+  
+  
+  print('==========================================================')
+}
 
 # ##################### RUN ##########################################
 cohorts <- c('Pan_Cancer',"Liver-HCC",  'Pancan-no-skin-melanoma-lymph', "Biliary-AdenoCA",

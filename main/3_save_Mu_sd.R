@@ -108,6 +108,16 @@ calc_elemType_observedScore_params <- function(study, path_observed_scores,
     path_donorInfo <- '../extdata/procInput/iDriverInputs/subsamples_dInfo.tsv'
     save_dir = '../extdata/procInput/Mu_sd/elemType/subsamples69/'
     excludeDrivers = T
+  } else if (study == 'ICGC') {
+    path_MutData <- "../extdata/procInput/iDriverInputs_ICGC/mutData.tsv"
+    path_donorInfo <- '../extdata/procInput/iDriverInputs_ICGC/donorInfo.tsv'
+    save_dir = '../extdata/procInput/Mu_sd_ICGC/elemType/'
+    excludeDrivers = T
+  } else if (study == 'Meta') {
+    path_MutData <- "../extdata/procInput/iDriverInputs_Meta//mutData.tsv"
+    path_donorInfo <- '../extdata/procInput/iDriverInputs_Meta/donorInfo.tsv'
+    save_dir = '../extdata/procInput/Mu_sd_Meta/elemType/'
+    excludeDrivers = T
   }
   
   exclude_lymph_melanoma <- ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
@@ -116,7 +126,13 @@ calc_elemType_observedScore_params <- function(study, path_observed_scores,
                              cohort,
                              exclude_lymph_melanoma,
                              exclude_hyper_mutated)
-  
+  if (study == 'ICGC') {
+    pcawg_donors <- fread(path_donorInfo)
+    pcawg_donors=pcawg_donors[pcawg_donors$in_pcawg,]$D_id
+    
+    donorInfo <- as.data.frame(donorInfo)
+    donorInfo <- donorInfo[!donorInfo$donor_id %in% pcawg_donors,]
+  }
   mutData = create_per_cohort_MutData(donorInfo, path_MutData, path_observed_scores)
   
   elemTypeParams <- retriev_element_specific_scoreParams(mutData, excludeDrivers)
@@ -131,7 +147,27 @@ calc_elemType_observedScore_params <- function(study, path_observed_scores,
   fwrite(x, file = path_save, sep = '\t')
 }
 
+################################### ICGC #############################################
+cohorts = c("Pan_Cancer"
+            # "Breast", "Bronchus and lung", "Colon",  "Corpus uteri",               
+            # "Esophagus",  "Kidney, except renal pelvis",                  
+            # "Pancreas",  "Rectum"
+            )
 
+score_method <- 'CADD6'
+path_observed_scores = '../extdata/procInput/iDriverInputs_ICGC/cadd_scores.tsv'
+
+
+for (cohort in cohorts) {
+  print(paste0('Calculating element-type Params bsed on ', score_method,'scores for ', cohort))
+  
+  calc_elemType_observedScore_params(study = 'ICGC',
+                                     path_observed_scores,
+                                     cohort, score_method)
+  
+  print('=====================================================')
+}
+################################################################################
 cohorts = c( 
   'Pancan-no-skin-melanoma-lymph',
   'Pan_Cancer', "Liver-HCC",

@@ -6,9 +6,9 @@ library(dplyr)
 source('benchmark/functions_benchmark.R')
 
 based_on <- 'in_CGC_new'
-path_ann_PCAWG_ID <- ('../extdata/procInput/ann_PCAWG_ID_complement_2025_cancerTypes.csv')
+path_ann_PCAWG_ID <- ('../extdata/procInput0/ann_PCAWG_ID_complement_2025_cancerTypes.csv')
 
-path_save <- '../extdata/output_release2.0/Benchmark/iDriver_variations/'
+path_save <- '../extdata/output/Benchmark/iDriver_variations/'
 sig_definition_method <- 'fdr'
 sig_definition_threshold <- .1
 baseMethod <- 'iDriver'
@@ -16,49 +16,82 @@ elements <- c('NC', 'CDS')
 
 cohorts <- c( 
   "Biliary-AdenoCA",  "Bladder-TCC",  "Bone-Osteosarc",
-  "Breast-AdenoCa",  "Cervix-SCC" ,  "CNS-GBM",  "CNS-Medullo", #"CNS-Oligo" ,
+  "Breast-AdenoCa", 
+  # "Cervix-SCC" , "Thy-AdenoCA","Myeloid-MPN",
+  "CNS-GBM",  "CNS-Medullo", #"CNS-Oligo" ,
   "CNS-PiloAstro" , "ColoRect-AdenoCA" ,
   "Eso-AdenoCa",  "Head-SCC",
   "Kidney-RCC", "Kidney-ChRCC",  "Liver-HCC",  "Lung-AdenoCA",
-  "Lung-SCC",  "Lymph-BNHL",  "Lymph-CLL","Myeloid-MPN",
+  "Lung-SCC",  "Lymph-BNHL",  "Lymph-CLL",
   "Ovary-AdenoCA",
-  "Pan_Cancer" ,
+  # "Pan_Cancer" ,
   "Panc-AdenoCA",  "Panc-Endocrine",
   "Prost-AdenoCA", "Stomach-AdenoCA",
-  "Skin-Melanoma","Thy-AdenoCA",  "Uterus-AdenoCA",
+  "Skin-Melanoma",  "Uterus-AdenoCA",
   "Pancan-no-skin-melanoma-lymph" 
 )
 
 # ---- paths to new results (same for all cohorts except cohort name) ----
+
+
+# ---- paths to new results ----
 get_paths <- function(cohort) {
-  c(
-    paste0('../extdata/output_release2.0/observed/FI_free/rmHyperMuts/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
-    paste0('../extdata/output_release2.0/observed/Burden_free/rmHyperMuts/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
-    paste0('../extdata/output_release2.0/observed/pooled/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
-    paste0('../extdata/output_release2.0/observed/Rho0/pooled_betaRho0_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
-    paste0('../extdata/output_release2.0/observed/population_level/pooled_betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv')
+  
+  paths <- c(
+    paste0('../extdata/output/observed/ablation/BMReffect/GBM/pooled/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/ablation/BMReffect/DP/pooled/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/FI_free/rmHyperMuts/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/Burden_free/rmHyperMuts/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/pooled/betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/Rho0/rmHyperMuts/pooled_betaRho0_lengthCat_quartilesElemType/observed_', cohort, '.tsv'),
+    paste0('../extdata/output/observed/population_level/rmHyperMuts/pooled_betaRhoPancan_lengthCat_quartilesElemType/observed_', cohort, '.tsv')
   )
+  
+  methods <- c(
+    'Intergenic', 'DriverPower', 'Only recurrence', 'Only FI',
+    'iDriver', 'Uncorrelated scores', 'Population-level'
+  )
+  
+  # Add Dig only for cohorts where the file exists
+  if (!cohort %in% c("Myeloid-MPN", "Cervix-SCC", "Thy-AdenoCA")) {
+    
+    dig_path <- paste0(
+      '../extdata/output/observed/ablation/BMReffect/Dig/pooled/betaRhoPancan_lengthCat_quartilesElemType/observed_',
+      cohort, '.tsv'
+    )
+    
+    paths <- c(dig_path, paths)
+    methods <- c('Dig', methods)
+  }
+  
+  list(paths = paths, methods = methods)
 }
 
-newRESULTS <- c('Only recurrence', 'Only FI', 'iDriver', 'Uncorrelated scores', 'Population-level')
+
+
 
 # ---- loop over cohorts and elements ----
 for (cohort in cohorts) {
+  
   message("Processing cohort: ", cohort)
-  if (cohort == 'Pan_Cancer') {
-    tissue = 'Pancan'
-  } else {
-    tissue = cohort
-  }
-  PATHs_newResults <- get_paths(cohort)
-  # path_pRes <- paste0('../extdata/procInput/PCAWG_results/', tissue, '.RData')
+  
+  tissue <- cohort
+  
+  result_info <- get_paths(cohort)
   
   for (element in elements) {
+    
     save_Measures2(
-      path_save, newRESULTS, PATHs_newResults,
-      sig_definition_method, base_method = baseMethod,
-      sig_definition_threshold, path_ann_PCAWG_ID, cohort,
-      based_on, element,
+      path_save,
+      result_info$methods,
+      result_info$paths,
+      sig_definition_method,
+      base_method = baseMethod,
+      sig_definition_threshold,
+      path_ann_PCAWG_ID,
+      cohort,
+      based_on,
+      element,
       selected_methods = NA,
       compareRank_new = list(TRUE, 'iDriver')
     )

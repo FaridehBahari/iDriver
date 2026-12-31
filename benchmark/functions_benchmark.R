@@ -10,8 +10,8 @@ helper_add_newMethod_to_pRes <- function(pRes, path_newRes){
   #   newMethod <- newMethod[newMethod$sum_nMut > 1,]
   # }
   
-  idx_pVal <- which(colnames(newMethod) %in% c("pValues", "p_value",
-                                               "raw_p", "pvals"))
+  idx_pVal <- which(colnames(newMethod) %in% c("pValues", "p_value" #,"raw_p", "pvals"
+                                               ))
   idx_ID <- which(colnames(newMethod) %in% c("binID", "PCAWG_ID"))
   
   newMethod <- data.frame("PCAWG_IDs" = newMethod[,idx_ID], 
@@ -486,7 +486,7 @@ save_Measures2 <- function(path_save, newRESULTS, PATHs_newResults,
   #                           "_", element, "_",sigCriteria$method, ".RData"))
   
 }
-prepare_data_kTop <- function(path_save_tables_rmHypers, k = 5){
+prepare_data_kTop <- function(path_save_tables_rmHypers, k = 5, with_hypers = F){
   nonHyperCancers <- c(
     "Biliary-AdenoCA",  "Bladder-TCC",# "Bone-Leiomyo",
     "Bone-Osteosarc", "Pancan-no-skin-melanoma-lymph",
@@ -501,10 +501,14 @@ prepare_data_kTop <- function(path_save_tables_rmHypers, k = 5){
     "Stomach-AdenoCA",  "Thy-AdenoCA", "Uterus-AdenoCA"
   ) #  for "Cervix-SCC" there is just one method to compare with 
   
-  # nonHyperCancers <- c("Pan_Cancer", "Pancan-no-skin-melanoma-lymph" , "ColoRect-AdenoCA","CNS-GBM", 
-  #                      "Head-SCC", "Skin-Melanoma", "Lung-AdenoCA", "Lung-SCC",
-  #                      "Stomach-AdenoCA", "Uterus-AdenoCA" ,  "Biliary-AdenoCA",
-  #                      "Eso-AdenoCa", "Lymph-BNHL")
+  nonHyperCancers2 <- c("Pan_Cancer", "Pancan-no-skin-melanoma-lymph" , "ColoRect-AdenoCA","CNS-GBM",
+                       "Head-SCC", "Skin-Melanoma", "Lung-AdenoCA", "Lung-SCC",
+                       "Stomach-AdenoCA", "Uterus-AdenoCA" ,  "Biliary-AdenoCA",
+                       "Eso-AdenoCa", "Lymph-BNHL")
+  
+  if (with_hypers) {
+    nonHyperCancers = nonHyperCancers2
+  }
   
   final_df <- c()
   for (k in 1:5) {

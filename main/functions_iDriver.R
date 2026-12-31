@@ -1144,6 +1144,7 @@ iDriver <- function(study, path_observed_scores, path_pElem,
   }
   
   p_vals$pvals <- as.numeric(p_vals$pvals)
+  p_vals$fdr <- p.adjust(p_vals$pvals, method = 'fdr')
   p_vals <- p_vals[order(p_vals$pvals),]
   
   path_save = paste0(save_dir, study, "_", save_name, ".tsv")

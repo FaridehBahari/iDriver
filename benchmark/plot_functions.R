@@ -279,7 +279,8 @@ save_AUPR_allCohorts <- function(n, PATHs_newResults_allCohorts, newRESULTS,
 
 create_method_colours <- function(){
   
-  METHODs <- c("ActiveDriverWGS", "dNdScv", "iDriver", 
+  METHODs <- c("PCAWG (non-hypermutated)", "PCAWG (with hypermutated)", "ICGC (non-hypermutated)", "ICGC (with hypermutated)", "Meta (non-hypermutated)", "Meta (with hypermutated)", 
+"Dig", "ActiveDriverWGS", "dNdScv", "iDriver", 
                "ExInAtor", "LARVA", "MutSig", 
                "NBR", "ncdDetect", "ncDriver",
                "oncodriveFML (CADD)", "oncodriveFML (vest3)",
@@ -291,7 +292,8 @@ create_method_colours <- function(){
                'Synonymous', "Non-synonymous") 
   
   
-  all_colors <- c('#b2df8a', '#247740', 'darkred',
+  all_colors <- c('darkred', '#E2A9B2',  '#247740', '#b2df8a', "black", 'grey80', 
+"black", '#b2df8a', '#247740', 'darkred',
                   'grey80',  '#a1cbd2', '#E2A9B2',
                   "darkblue", '#d7c154', '#e7d998', 
                   '#653780', '#cab2d6', '#F89F5B',
@@ -329,7 +331,7 @@ save_legend_methodColors <- function(path_save){
   legend <- cowplot::get_legend(p)
   
   # Save legend to file
-  ggsave(path_save, legend, width = 4, height = 6)
+  ggsave(path_save, legend, width = 5, height = 6)
   
 }
 
@@ -1111,8 +1113,9 @@ create_pRes_MyRes <- function(PATH_newResults, newRES){
 
 
 save_heatmap_kTop <- function(path_save_tables_rmHypers, path_saveFig,
-                              save_name = 'Fig2ef', k = 5){
-  df <- prepare_data_kTop(path_save_tables_rmHypers, k )
+                              save_name = 'Fig2ef', k = 5,
+                              with_hypers = F){
+  df <- prepare_data_kTop(path_save_tables_rmHypers, k, with_hypers )
   
   # ---- reshape data ----
   mat <- df %>%
@@ -1126,7 +1129,7 @@ save_heatmap_kTop <- function(path_save_tables_rmHypers, path_saveFig,
   rownames(mat_matrix) <- paste0("K", mat$K_top, "_", seq_len(nrow(mat)))
   
   # ---- reorder columns according to desired order ----
-  method_order <- c("iDriver", "DriverPower", "MutSig", "dNdScv", 
+  method_order <- c("iDriver", "DriverPower", "MutSig", "Dig", "dNdScv", 
                     "ncdDetect", "ActiveDriverWGS", "oncodriveFML (CADD)", "NBR",
                     "oncodriveFML (vest3)", 
                     "LARVA", "ncDriver")
@@ -1810,8 +1813,7 @@ save_upsetAblations <- function(path_files, path_save, save_name = '', Just_cds 
   gene_list <- list(
     iDriver = dfs[[1]]$geneSymbol,
     `Population-level` = dfs[[2]]$geneSymbol,
-    `Only-recurrence` = dfs[[3]]$geneSymbol
-  )
+    `Only-recurrence` = dfs[[3]]$geneSymbol  )
   
   method_colors <- create_method_colours()
   
