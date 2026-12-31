@@ -551,11 +551,11 @@ get_paths <- function(cohort) {
     
   )
   
-  methods <- c('iDriver (DriverPower-BMR)', 'iDriver (Intergenic-BMR)',
+  methods <- c('iDriver (Intergenic-BMR)', 'iDriver (DriverPower-BMR)', 
     
     'Only recurrence', 'Only FI',
     'iDriver', 'Uncorrelated scores', 'Population-level',
-    'DriverPower (Intergenic-BMR)', 'DriverPower (DriverPower-BMR)'
+    'DriverPower (DriverPower-BMR)', 'DriverPower (Intergenic-BMR)'
   )
   
   # Add Dig only for cohorts where the file exists
@@ -638,7 +638,9 @@ create_method_colours_ablation <- function(){
 df <- data.frame(fread('../extdata/output/Benchmark/iDriver_variations/BMR_effect_allCohorts/tables/Pancan-no-skin-melanoma-lymph_table_GoldStd_basedon_in_CGC_new_CDS_fdr.csv'))
 
 df_nc <- data.frame(fread('../extdata/output/Benchmark/iDriver_variations/BMR_effect_allCohorts/tables/Pancan-no-skin-melanoma-lymph_table_GoldStd_basedon_in_CGC_new_NC_fdr.csv'))
-
+df_nc<- df_nc[!df_nc$method %in% c('Uncorrelated scores', 'Only FI'),]
+idx <- which(colnames(df_nc) %in% c('method', 'AUPR'))
+df_nc <- df_nc[,idx]
 
 df <- df[!df$method %in% c('Uncorrelated scores', 'Only FI'),]
 idx <- which(colnames(df) %in% c('method', 'AUPR'))
@@ -653,30 +655,33 @@ library(dplyr)
 method_colors <- create_method_colours_ablation()
 
 # Map Dig to iDriver(Dig-BMR) color
-df_plot <- df %>%
+df_plot_nc <- df_nc %>%
   mutate(method = recode(method,
                          "Dig" = "iDriver(Dig-BMR)"))
 
 # # Create barplot
-# p <- ggplot(df_plot, aes(x = method, y = AUPR, fill = method)) +
-#   geom_col(width = 0.7, color = "black", linewidth = 0.3) +
-#   scale_fill_manual(values = method_colors) +
-#   scale_x_discrete(limits = df_plot$method) +
-#   labs(x = NULL, y = "AUPR") +
-#   theme_classic() +
-#   theme(
-#     legend.position = "none",
-#     axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1,
-#                                size = 11, color = "black"),
-#     axis.text.y = element_text(size = 11, color = "black"),
-#     axis.title.y = element_text(size = 12),
-#     axis.line = element_line(color = "black"),
-#     axis.ticks = element_line(color = "black")
-#   )
-# 
-# p
+ p_nc <- ggplot(df_plot_nc , aes(x = method, y = AUPR, fill = method)) +
+  geom_col(width = 0.7, color = "black", linewidth = 0.3) +
+  scale_fill_manual(values = method_colors) +
+   scale_x_discrete(limits = df_plot_nc$method) +
+   labs(x = NULL, y = "AUPR") +
+  theme_classic() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1,
+                               size = 13, color = "black"),
+    axis.text.y = element_text(size = 13, color = "black"),
+    axis.title.y = element_text(size = 14),
+    axis.line = element_line(color = "black"),
+    axis.ticks = element_line(color = "black")
+  ) 
+p_nc
 
-df_plot <- df_plot %>%
+ggsave("../extdata/output/Figures/MainFigures/bmreffect_AUPR_barplotNC_Vert.png", plot = p_nc,
+       width = 8, height = 5, units = "in",
+       dpi = 600)
+
+df_plot <- df %>%
   mutate(method = reorder(method, AUPR))
 
 p <- ggplot(df_plot, aes(x = method, y = AUPR, fill = method)) +
@@ -687,8 +692,8 @@ p <- ggplot(df_plot, aes(x = method, y = AUPR, fill = method)) +
   theme_classic() +
   theme(
     legend.position = "none",
-    axis.text = element_text(size = 11, color = "black"),
-    axis.title.x = element_text(size = 12)
+    axis.text = element_text(size = 13, color = "black"),
+    axis.title.x = element_text(size = 13)
   )
 
 p

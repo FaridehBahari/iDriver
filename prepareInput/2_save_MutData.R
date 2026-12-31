@@ -294,16 +294,16 @@ library(dplyr)
 library(tidyr)
 
 ######## save iDriver input data #############
-path_to_GEs = "../extdata/procInput0/callable_testGE.RData"
-path_to_callable = "../extdata/procInput0/callable_regenerated.bed"
-path_gr <- '../extdata/procInput/mut_PCAWG/all_samples.RData'
+# path_to_GEs = "../extdata/procInput0/callable_testGE.RData"
+# path_to_callable = "../extdata/procInput0/callable_regenerated.bed"
+# path_gr <- '../extdata/procInput/mut_PCAWG/all_samples.RData'
 
-mut_list <- prepareMutData(path_gr, path_to_GEs, path_to_callable)
+# mut_list <- prepareMutData(path_gr, path_to_GEs, path_to_callable)
 
-dir.create('../extdata/procInput/iDriverInputs/', recursive = T, showWarnings = F)
-fwrite(mut_list$mutData, file = '../extdata/procInput/iDriverInputs/mutData.tsv', sep = '\t')
-fwrite(mut_list$donorInfo, file = '../extdata/procInput/iDriverInputs/donorInfo.tsv', sep = '\t')
-fwrite(mut_list$CADD_scores, file = '../extdata/procInput/iDriverInputs/cadd_scores.tsv', sep = '\t')
+# dir.create('../extdata/procInput/iDriverInputs/', recursive = T, showWarnings = F)
+# fwrite(mut_list$mutData, file = '../extdata/procInput/iDriverInputs/mutData.tsv', sep = '\t')
+# fwrite(mut_list$donorInfo, file = '../extdata/procInput/iDriverInputs/donorInfo.tsv', sep = '\t')
+# fwrite(mut_list$CADD_scores, file = '../extdata/procInput/iDriverInputs/cadd_scores.tsv', sep = '\t')
 
 
 

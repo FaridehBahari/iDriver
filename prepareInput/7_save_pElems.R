@@ -40,48 +40,6 @@ prepare_predRate_df <- function(path_predRate, path_test_Y){
   df
 }
 
-# select_cohort <- function(path_donorInfo, 
-#                           cohort, exclude_lymph_melanoma = TRUE,
-#                           exclude_hyper_mutated = TRUE,
-#                           only_hyperMut_pancancer = FALSE){
-#   
-#   donorInfo <- fread(path_donorInfo)
-#   
-#   if (only_hyperMut_pancancer) {
-#     donorInfo <- donorInfo[which(donorInfo$HyperMut_donor),]
-#   } else {
-#     if (exclude_lymph_melanoma) {
-#       exceptions <- c("Skin-Melanoma", "SKCM-US",
-#                       "Lymph-NOS", 
-#                       "Lymph-CLL", "CLLE-ES",
-#                       "Lymph-BNHL", "MALY-DE", "DLBC-US")
-#       donorInfo <- donorInfo[-which(donorInfo$cohort1 %in% exceptions),] # 2279 donors
-#     }
-#     
-#     if (exclude_hyper_mutated) {
-#       donorInfo <- donorInfo[which(!donorInfo$HyperMut_donor),] 
-#     }
-#     
-#     if (!cohort %in% c('Pan_Cancer', 'Pancan-no-skin-melanoma-lymph')) {
-#       donorInfo <- donorInfo[which(donorInfo$cohort1 == cohort),]
-#     } 
-#   }
-#   
-#   
-#   
-#   if ('sampleID' %in% colnames(donorInfo)) {
-#     donorInfo <- donorInfo[,c('sampleID', "D_id","freq" )]
-#     colnames(donorInfo) <- c('sampleID', 'donor_id', 'totalMutNrs')
-#   } else {
-#     donorInfo <- donorInfo[,c("D_id","freq" )]
-#     colnames(donorInfo) <- c('donor_id', 'totalMutNrs')
-#   }
-#   
-#   donorInfo
-#   
-#   
-#   
-# }
 select_cohort <- function(path_donorInfo, 
                           cohort, exclude_lymph_melanoma = TRUE,
                           exclude_hyper_mutated = TRUE,
@@ -172,146 +130,116 @@ create_pElemDF <- function(path_donorInfo, cohort, path_predRate, path_test_Y,
   fwrite(pElem_df, file = save_name, sep = '\t')
 }
 
-# ##################### ICGC ##########################################
-cohorts <- c('Kidney')
-
-path_MutData <- '../extdata/procInput/iDriverInputs_ICGC/mutData.tsv'
-path_donorInfo <- '../extdata/procInput/iDriverInputs_ICGC/donorInfo.tsv'
-exclude_hyper_mutated = TRUE
-
-
-for (cohort in cohorts) {
-  print(cohort)
-  
-  path_test_Y <- paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/test_y.tsv')
-  
-  exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
-  
-  path_predRate <- paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
-  save_name = paste0('../extdata/procInput/BMRs/ICGC/rmHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
-  
-  if (file.exists(path_predRate)) {
-    create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
-                   exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
-  } else {
-    message("Skipping ", cohort, " / ", model, ": ", path_predRate)
-  }
-  
-  
-  print('==========================================================')
-}
-
 # ##################### RUN ##########################################
-cohorts <- c('Pan_Cancer',"Liver-HCC",  'Pancan-no-skin-melanoma-lymph', "Biliary-AdenoCA",
-             "Bladder-TCC", "ColoRect-AdenoCA", "Lymph-BNHL",
-             "Uterus-AdenoCA", "Kidney-RCC", "Lymph-CLL", "Lung-SCC",
-             "Stomach-AdenoCA", "Skin-Melanoma", "Panc-Endocrine", "Head-SCC",
-             "Breast-AdenoCa","Eso-AdenoCa", "CNS-GBM",
-              "Lung-AdenoCA", "Ovary-AdenoCA",
-             "Breast-LobularCa", "Thy-AdenoCA",  "Bone-Leiomyo",
-             "Lymph-NOS", "CNS-Medullo", "Myeloid-AML", "CNS-Oligo", "Cervix-SCC",
-             "CNS-PiloAstro", "Kidney-ChRCC", "Bone-Epith", "Bone-Osteosarc",
-             "Cervix-AdenoCA", "Breast-DCIS", "Bone-Cart", "Myeloid-MDS",
-"Panc-AdenoCA", "Prost-AdenoCA", "Myeloid-MPN")
-
-path_MutData <- '../extdata/procInput/iDriverInputs/mutData.tsv'
-path_donorInfo <- '../extdata/procInput/iDriverInputs/donorInfo.tsv'
-exclude_hyper_mutated = TRUE
-
-
-for (cohort in cohorts) {
-  print(cohort)
-
-  path_test_Y <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/test_y.tsv')
-
-  exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
-
-
-  for (model in c( 'eMET', 'GBM', 'DP', 'Dig', 'Baseline')) { # 
-    if (model == 'GBM') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
-      save_name <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/pElems/GBM_orig_pElmens.tsv')
-    } else if (model == 'eMET') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
-    } else if (model == 'DP') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/DP/rmHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/DP/rmHyperMutated/', cohort, '/pElems/DP_orig_pElmens.tsv')
-    } else if (model == 'Dig') {
-      # if (cohort == "Pancan-no-skin-melanoma-lymph") {
-      #   cohort_name = 
-      # }
-      path_predRate = paste0('../extdata/procInput/BMRs/observed/Dig/rmHyperMutated/', cohort, 'predRates.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/Dig/rmHyperMutated/', cohort, '/pElems/Dig_orig_pElmens.tsv')
-      
-    } else if (model == 'Baseline') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/rmHyperMutated/predRates/', cohort, '.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/rmHyperMutated/pElems/', cohort, '_Baseline_orig_pElmens.tsv')
-    }
-
-    if (file.exists(path_predRate)) {
-      create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
-                     exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
-    } else {
-      message("Skipping ", cohort, " / ", model, ": ", path_predRate)
-    }
-    
-  }
-  print('==========================================================')
-}
-
-# ##################### with hyperMutated samples ##################### 
-cohorts=c('Pan_Cancer', 'Pancan-no-skin-melanoma-lymph', 'Biliary-AdenoCA',
-  'Skin-Melanoma',  'Stomach-AdenoCA'  , 'Uterus-AdenoCA', 'Lymph-BNHL' ,
-  'ColoRect-AdenoCA',  'Eso-AdenoCa', 'Head-SCC',     'Lung-AdenoCA', 'Lung-SCC',
-  'CNS-GBM'
-)
-
-
-path_MutData <- '../extdata/procInput/iDriverInputs/mutData.tsv'
-path_donorInfo <- '../extdata/procInput/iDriverInputs/donorInfo.tsv'
-exclude_hyper_mutated = FALSE
-
-
-for (cohort in cohorts) {
-  print(cohort)
-
-  path_test_Y <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/test_y.tsv')
-
-  exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
-
-
-  for (model in c( 'eMET', 'GBM', 'DP', 'Dig', 'Baseline')) { # 
-    if (model == 'GBM') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
-      save_name <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/pElems/GBM_orig_pElmens.tsv')
-    } else if (model == 'eMET') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
-    } else if (model == 'DP') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/DP/withHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/DP/withHyperMutated/', cohort, '/pElems/DP_orig_pElmens.tsv')
-    } else if (model == 'Dig') {
-      path_predRate = paste0('../extdata/procInput/BMRs/observed/Dig/withHyperMutated/', cohort, 'predRates.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/Dig/withHyperMutated/', cohort, '/pElems/Dig_orig_pElmens.tsv')
-      
-    } else if (model == 'Baseline') {
-      path_predRate <- paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/withHyperMutated/predRates/', cohort, '.tsv')
-      save_name = paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/withHyperMutated/pElems/', cohort, '_Baseline_orig_pElmens.tsv')
-    }
-    
-    if (file.exists(path_predRate)) {
-      create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
-                     exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
-    } else {
-      message("Skipping ", cohort, " / ", model, ": ", path_predRate)
-    }
-    
-  }
-  print('==========================================================')
-}
-  
-
+# cohorts <- c('Pan_Cancer',"Liver-HCC",  'Pancan-no-skin-melanoma-lymph', "Biliary-AdenoCA",
+#              "Bladder-TCC", "ColoRect-AdenoCA", "Lymph-BNHL",
+#              "Uterus-AdenoCA", "Kidney-RCC", "Lymph-CLL", "Lung-SCC",
+#              "Stomach-AdenoCA", "Skin-Melanoma", "Panc-Endocrine", "Head-SCC",
+#              "Breast-AdenoCa","Eso-AdenoCa", "CNS-GBM",
+#              "Lung-AdenoCA", "Ovary-AdenoCA",
+#              "Breast-LobularCa", "Thy-AdenoCA",  "Bone-Leiomyo",
+#              "Lymph-NOS", "CNS-Medullo", "Myeloid-AML", "CNS-Oligo", "Cervix-SCC",
+#              "CNS-PiloAstro", "Kidney-ChRCC", "Bone-Epith", "Bone-Osteosarc",
+#              "Cervix-AdenoCA", "Breast-DCIS", "Bone-Cart", "Myeloid-MDS",
+#              "Panc-AdenoCA", "Prost-AdenoCA", "Myeloid-MPN")
+# 
+# path_MutData <- '../extdata/procInput/iDriverInputs/mutData.tsv'
+# path_donorInfo <- '../extdata/procInput/iDriverInputs/donorInfo.tsv'
+# exclude_hyper_mutated = TRUE
+# 
+# 
+# for (cohort in cohorts) {
+#   print(cohort)
+#   
+#   path_test_Y <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/test_y.tsv')
+#   
+#   exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
+#   
+#   
+#   for (model in c( 'eMET', 'GBM', 'DP', 'Dig', 'Baseline')) { # 
+#     if (model == 'GBM') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
+#       save_name <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/pElems/GBM_orig_pElmens.tsv')
+#     } else if (model == 'eMET') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/rmHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
+#     } else if (model == 'DP') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/DP/rmHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/DP/rmHyperMutated/', cohort, '/pElems/DP_orig_pElmens.tsv')
+#     } else if (model == 'Dig') {
+#       # if (cohort == "Pancan-no-skin-melanoma-lymph") {
+#       #   cohort_name = 
+#       # }
+#       path_predRate = paste0('../extdata/procInput/BMRs/observed/Dig/rmHyperMutated/', cohort, 'predRates.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/Dig/rmHyperMutated/', cohort, '/pElems/Dig_orig_pElmens.tsv')
+#       
+#     } else if (model == 'Baseline') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/rmHyperMutated/predRates/', cohort, '.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/rmHyperMutated/pElems/', cohort, '_Baseline_orig_pElmens.tsv')
+#     }
+#     
+#     if (file.exists(path_predRate)) {
+#       create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
+#                      exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
+#     } else {
+#       message("Skipping ", cohort, " / ", model, ": ", path_predRate)
+#     }
+#     
+#   }
+#   print('==========================================================')
+# }
+# 
+# # ##################### with hyperMutated samples ##################### 
+# cohorts=c('Pan_Cancer', 'Pancan-no-skin-melanoma-lymph', 'Biliary-AdenoCA',
+#           'Skin-Melanoma',  'Stomach-AdenoCA'  , 'Uterus-AdenoCA', 'Lymph-BNHL' ,
+#           'ColoRect-AdenoCA',  'Eso-AdenoCa', 'Head-SCC',     'Lung-AdenoCA', 'Lung-SCC',
+#           'CNS-GBM'
+# )
+# 
+# 
+# path_MutData <- '../extdata/procInput/iDriverInputs/mutData.tsv'
+# path_donorInfo <- '../extdata/procInput/iDriverInputs/donorInfo.tsv'
+# exclude_hyper_mutated = FALSE
+# 
+# 
+# for (cohort in cohorts) {
+#   print(cohort)
+#   
+#   path_test_Y <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/test_y.tsv')
+#   
+#   exclude_lymph_melanoma = ifelse(cohort == 'Pancan-no-skin-melanoma-lymph', T, F)
+#   
+#   
+#   for (model in c( 'eMET', 'GBM', 'DP', 'Dig', 'Baseline')) { # 
+#     if (model == 'GBM') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
+#       save_name <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/pElems/GBM_orig_pElmens.tsv')
+#     } else if (model == 'eMET') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/eMET/eMET_100_predTest.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/withHyperMutated/', cohort, '/pElems/eMET_orig_pElmens.tsv')
+#     } else if (model == 'DP') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/DP/withHyperMutated/', cohort, '/GBM/GBM_predTest.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/DP/withHyperMutated/', cohort, '/pElems/DP_orig_pElmens.tsv')
+#     } else if (model == 'Dig') {
+#       path_predRate = paste0('../extdata/procInput/BMRs/observed/Dig/withHyperMutated/', cohort, 'predRates.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/Dig/withHyperMutated/', cohort, '/pElems/Dig_orig_pElmens.tsv')
+#       
+#     } else if (model == 'Baseline') {
+#       path_predRate <- paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/withHyperMutated/predRates/', cohort, '.tsv')
+#       save_name = paste0('../extdata/procInput/BMRs/observed/baseLine_localRates/withHyperMutated/pElems/', cohort, '_Baseline_orig_pElmens.tsv')
+#     }
+#     
+#     if (file.exists(path_predRate)) {
+#       create_pElemDF(path_donorInfo, cohort, path_predRate, path_test_Y,
+#                      exclude_lymph_melanoma,  exclude_hyper_mutated, save_name)
+#     } else {
+#       message("Skipping ", cohort, " / ", model, ": ", path_predRate)
+#     }
+#     
+#   }
+#   print('==========================================================')
+# }
+# 
 
 # #####################(sim) pan-cancer  ##########################################
 # # path_predRate <- '../extdata/procInput/BMRs_2024/simulated/Sanger_rmHyperMuts/Pancan-no-skin-melanoma-lymph/eMET/eMET_100_predTest.tsv'

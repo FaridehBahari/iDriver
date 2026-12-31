@@ -7,12 +7,12 @@ source('main/functions_iDriver.R')
 
 #################################### element-type Mu_sd ############################################
 retriev_element_specific_scoreParams <- function(df, excludeDrivers){
-  elements <- c("gc19_pc.cds", "enhancers", "gc19_pc.3utr",
-                "gc19_pc.5utr", "gc19_pc.promCore", "gc19_pc.ss",
-                "lncrna.ncrna", "lncrna.promCore")
+
+  dr <- fread('data/drivers.csv') # ann_PCAWG_ID_complement_2025_cancerTypes.csv
+  elements <- unique(dr$type_of_element)
   
   if (excludeDrivers) {
-    dr <- fread('data/drivers.csv') # ann_PCAWG_ID_complement_2025_cancerTypes.csv
+    
     
     nonDrivers <- unique(dr[!(dr$in_CGC | dr$in_CGC_literature | dr$in_CGC_new | dr$in_oncoKB | dr$in_pcawg), ]$PCAWG_IDs)
     df <- data.frame(df)
@@ -147,59 +147,59 @@ calc_elemType_observedScore_params <- function(study, path_observed_scores,
   fwrite(x, file = path_save, sep = '\t')
 }
 
-################################### ICGC #############################################
-cohorts = c("Pan_Cancer"
-            # "Breast", "Bronchus and lung", "Colon",  "Corpus uteri",               
-            # "Esophagus",  "Kidney, except renal pelvis",                  
-            # "Pancreas",  "Rectum"
-            )
-
-score_method <- 'CADD6'
-path_observed_scores = '../extdata/procInput/iDriverInputs_ICGC/cadd_scores.tsv'
-
-
-for (cohort in cohorts) {
-  print(paste0('Calculating element-type Params bsed on ', score_method,'scores for ', cohort))
-  
-  calc_elemType_observedScore_params(study = 'ICGC',
-                                     path_observed_scores,
-                                     cohort, score_method)
-  
-  print('=====================================================')
-}
-################################################################################
-cohorts = c( 
-  'Pancan-no-skin-melanoma-lymph',
-  'Pan_Cancer', "Liver-HCC",
-  "Bladder-TCC", "ColoRect-AdenoCA", "Lymph-BNHL",
-  "Uterus-AdenoCA", "Kidney-RCC", "Lymph-CLL", "Lung-SCC",
-  "Panc-Endocrine", "Head-SCC",
-  "Breast-AdenoCa", "Biliary-AdenoCA", "Eso-AdenoCa", "CNS-GBM",
-  "Panc-AdenoCA", "Lung-AdenoCA", "Prost-AdenoCA", "Ovary-AdenoCA",
-  "Breast-LobularCa",
-  "Thy-AdenoCA", "Myeloid-MPN", "Bone-Leiomyo",    
-  "Lymph-NOS", "CNS-Medullo", "Myeloid-AML", "CNS-Oligo", "Cervix-SCC",
-  "CNS-PiloAstro", "Kidney-ChRCC", "Bone-Epith", "Bone-Osteosarc",
-  "Cervix-AdenoCA", "Breast-DCIS", "Bone-Cart",
-  "Stomach-AdenoCA", "Skin-Melanoma" #error convergence
-  # , "Myeloid-MDS" all elems just have 1 muts
-  )
-
-# path_observed_scores = '../extdata/procInput/iDriverInputs/simulated/Sanger/cadd_scores.tsv'
-score_method <- 'CADD6'
-path_observed_scores = '../extdata/procInput/iDriverInputs/cadd_scores.tsv'
-
-
-for (cohort in cohorts) {
-  print(paste0('Calculating element-type Params bsed on ', score_method,'scores for ', cohort))
-
-  calc_elemType_observedScore_params(study = 'observed',
-                                     path_observed_scores,
-                                     cohort, score_method)
-
-  print('=====================================================')
-}
-
+# ################################### ICGC #############################################
+# cohorts = c("Pan_Cancer"
+#             # "Breast", "Bronchus and lung", "Colon",  "Corpus uteri",               
+#             # "Esophagus",  "Kidney, except renal pelvis",                  
+#             # "Pancreas",  "Rectum"
+# )
+# 
+# score_method <- 'CADD6'
+# path_observed_scores = '../extdata/procInput/iDriverInputs_ICGC/cadd_scores.tsv'
+# 
+# 
+# for (cohort in cohorts) {
+#   print(paste0('Calculating element-type Params bsed on ', score_method,'scores for ', cohort))
+#   
+#   calc_elemType_observedScore_params(study = 'ICGC',
+#                                      path_observed_scores,
+#                                      cohort, score_method)
+#   
+#   print('=====================================================')
+# }
+# ################################## PCAWG ##############################################
+# cohorts = c( 
+#   'Pancan-no-skin-melanoma-lymph',
+#   'Pan_Cancer', "Liver-HCC",
+#   "Bladder-TCC", "ColoRect-AdenoCA", "Lymph-BNHL",
+#   "Uterus-AdenoCA", "Kidney-RCC", "Lymph-CLL", "Lung-SCC",
+#   "Panc-Endocrine", "Head-SCC",
+#   "Breast-AdenoCa", "Biliary-AdenoCA", "Eso-AdenoCa", "CNS-GBM",
+#   "Panc-AdenoCA", "Lung-AdenoCA", "Prost-AdenoCA", "Ovary-AdenoCA",
+#   "Breast-LobularCa",
+#   "Thy-AdenoCA", "Myeloid-MPN", "Bone-Leiomyo",    
+#   "Lymph-NOS", "CNS-Medullo", "Myeloid-AML", "CNS-Oligo", "Cervix-SCC",
+#   "CNS-PiloAstro", "Kidney-ChRCC", "Bone-Epith", "Bone-Osteosarc",
+#   "Cervix-AdenoCA", "Breast-DCIS", "Bone-Cart",
+#   "Stomach-AdenoCA", "Skin-Melanoma" #error convergence
+#   # , "Myeloid-MDS" all elems just have 1 muts
+# )
+# 
+# # path_observed_scores = '../extdata/procInput/iDriverInputs/simulated/Sanger/cadd_scores.tsv'
+# score_method <- 'CADD6'
+# path_observed_scores = '../extdata/procInput/iDriverInputs/cadd_scores.tsv'
+# 
+# 
+# for (cohort in cohorts) {
+#   print(paste0('Calculating element-type Params bsed on ', score_method,'scores for ', cohort))
+#   
+#   calc_elemType_observedScore_params(study = 'observed',
+#                                      path_observed_scores,
+#                                      cohort, score_method)
+#   
+#   print('=====================================================')
+# }
+# 
 ############################################# element-type Mu_sd (SNV-nonSNV) ############################################
 calc_elemType_observedScore_params_SNVnonSNV <- function(study, var_type, path_observed_scores,
                                                cohort, score_method,
